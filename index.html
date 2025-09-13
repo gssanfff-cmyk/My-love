@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>بتحبني؟ - موقع تفاعلي</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="hearts" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse"><text x="10" y="15" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.1)">💕</text></pattern></defs><rect width="100" height="100" fill="url(%23hearts)"/></svg>');
+      z-index: -1;
+      animation: float 20s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 2rem;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+      background-size: 400% 400%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradient 3s ease infinite, pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    #questionContainer {
+      position: relative;
+      width: 500px;
+      height: 300px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      margin: 20px auto;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    #noBtn, #yesBtn {
+      position: absolute;
+      padding: 15px 30px;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 50px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    #noBtn {
+      background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+      color: white;
+      top: 50px;
+      left: 50px;
+      transform: scale(1);
+    }
+
+    #noBtn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+    }
+
+    #yesBtn {
+      background: linear-gradient(45deg, #2ecc71, #27ae60);
+      color: white;
+      bottom: 50px;
+      right: 50px;
+      transform: scale(1);
+    }
+
+    #yesBtn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+    }
+
+    #yesBtn:active {
+      transform: scale(0.95);
+    }
+
+    #heartLoader {
+      text-align: center;
+      font-size: 3rem;
+      margin-top: 20px;
+      display: none;
+      animation: heartbeat 1s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    #resultContainer {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+      font-size: 24px;
+      color: #fff;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #resultContainer p {
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      font-weight: bold;
+    }
+
+    #gifResult {
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Floating hearts animation */
+    .floating-heart {
+      position: fixed;
+      font-size: 20px;
+      color: rgba(255, 182, 193, 0.8);
+      pointer-events: none;
+      animation: floatUp 3s ease-out forwards;
+      z-index: 1000;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-100px) rotate(180deg);
+      }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2rem;
+      }
+      
+      #questionContainer {
+        width: 90%;
+        height: 250px;
+      }
+      
+      #noBtn, #yesBtn {
+        padding: 12px 24px;
+        font-size: 16px;
+      }
+      
+      #resultContainer {
+        font-size: 20px;
+      }
+      
+      #gifResult {
+        width: 280px;
+        height: 200px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.5rem;
+      }
+      
+      #questionContainer {
+        height: 200px;
+      }
+      
+      #noBtn, #yesBtn {
+        padding: 10px 20px;
+        font-size: 14px;
+      }
+      
+      #gifResult {
+        width: 240px;
+        height: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>بتحبني؟</h1>
+  <div id="questionContainer">
+    <button id="noBtn">لا</button>
+    <button id="yesBtn">نعم</button>
+  </div>
+
+  <div id="heartLoader">❤️ جارٍ التحميل...</div>
+  <div id="resultContainer">
+    <p>انت كل شيء بالنسبة لي</p>
+    <video id="gifResult" width="320" height="240" autoplay muted loop>
+      <source src="https://media.giphy.com/media/111ebonMs90YLu/giphy.mp4" type="video/mp4" />
+      متصفحك لا يدعم عرض الفيديو.
+    </video>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const questionContainer = document.getElementById("questionContainer");
+    const heartLoader = document.getElementById("heartLoader");
+    const resultContainer = document.getElementById("resultContainer");
+    const gifResult = document.getElementById("gifResult");
+
+    // Enhanced "No" button behavior with sound effect simulation
+    noBtn.addEventListener("mouseover", () => {
+      const newX = Math.floor(Math.random() * (questionContainer.offsetWidth - noBtn.offsetWidth));
+      const newY = Math.floor(Math.random() * (questionContainer.offsetHeight - noBtn.offsetHeight));
+      noBtn.style.left = `${newX}px`;
+      noBtn.style.top = `${newY}px`;
+      
+      // Add floating heart effect
+      createFloatingHeart(event.clientX, event.clientY);
+    });
+
+    // Enhanced "Yes" button behavior
+    yesBtn.addEventListener("click", () => {
+      // Hide question container
+      questionContainer.style.display = "none";
+      
+      // Show heart loader
+      heartLoader.style.display = "block";
+      resultContainer.style.display = "none";
+
+      // Create multiple floating hearts
+      for (let i = 0; i < 10; i++) {
+        setTimeout(() => {
+          createFloatingHeart(
+            Math.random() * window.innerWidth,
+            Math.random() * window.innerHeight
+          );
+        }, i * 200);
+      }
+
+      setTimeout(() => {
+        heartLoader.style.display = "none";
+        resultContainer.style.display = "block";
+        gifResult.play();
+        
+        // Continue creating hearts periodically
+        const heartInterval = setInterval(() => {
+          createFloatingHeart(
+            Math.random() * window.innerWidth,
+            Math.random() * window.innerHeight
+          );
+        }, 1000);
+        
+        // Stop after 10 seconds
+        setTimeout(() => clearInterval(heartInterval), 10000);
+      }, 3000);
+    });
+
+    // Function to create floating hearts
+    function createFloatingHeart(x, y) {
+      const heart = document.createElement('div');
+      heart.className = 'floating-heart';
+      heart.innerHTML = '💖';
+      heart.style.left = x + 'px';
+      heart.style.top = y + 'px';
+      document.body.appendChild(heart);
+      
+      // Remove heart after animation
+      setTimeout(() => {
+        if (heart.parentNode) {
+          heart.parentNode.removeChild(heart);
+        }
+      }, 3000);
+    }
+
+    // Add click effect to "No" button (just in case someone manages to click it)
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      // Make it jump away even more dramatically
+      const newX = Math.floor(Math.random() * (questionContainer.offsetWidth - noBtn.offsetWidth));
+      const newY = Math.floor(Math.random() * (questionContainer.offsetHeight - noBtn.offsetHeight));
+      noBtn.style.left = `${newX}px`;
+      noBtn.style.top = `${newY}px`;
+      noBtn.style.transform = "scale(0.8)";
+      setTimeout(() => {
+        noBtn.style.transform = "scale(1)";
+      }, 200);
+    });
+
+    // Add some initial floating hearts on page load
+    window.addEventListener('load', () => {
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          createFloatingHeart(
+            Math.random() * window.innerWidth,
+            Math.random() * window.innerHeight
+          );
+        }, i * 1000);
+      }
+    });
+  </script>
+
+</body>
+</html>
+
